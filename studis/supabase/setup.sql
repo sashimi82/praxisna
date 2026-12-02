@@ -163,3 +163,7 @@ grant execute on function public.sb_geloest_melden(text, uuid, text) to anon, au
 alter table public.sb_postits add column if not exists pos_x real;
 alter table public.sb_postits add column if not exists pos_y real;
 alter table public.sb_postits add column if not exists pos_z integer not null default 0;
+
+-- Update 3: Gruppe (Studierende / Praxisausbildende) – gleiche App unter /studis und /pa
+alter table public.sb_treffen add column if not exists gruppe text not null default 'studis';
+-- sb_status liefert zusätzlich 'gruppe' (siehe Migration sb_gruppe)

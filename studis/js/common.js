@@ -31,15 +31,22 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("zeigen"), fehler ? 4500 : 2200);
   };
 
-  // Die Bausteine des Treffens – Texte hier anpassen
+  // Gruppe und Texte kommen aus config.js (Studierende oder Praxisausbildende)
+  const cfg = window.SB_CONFIG || {}, fragen = cfg.FRAGEN || {};
+  SB.GRUPPE = cfg.GRUPPE || "studis";
+  SB.APPNAME = cfg.APPNAME || "Studierenden-Treffen";
+  SB.TITEL = cfg.TITEL || "Treffen Studierende Sozialpädagogik";
+  const A = cfg.ASSETS || "assets/";
+
+  // Die Bausteine des Treffens
   SB.BLOECKE = {
-    einstieg: { titel: "Einstieg", sub: "Zwei Denkaufgaben", bild: "assets/titel-denkaufgabe.png", farbe: "#e04e1b" },
-    ideen: { titel: "Ideen & Wünsche", sub: "Sammlung", bild: "assets/titel-ideen.png", farbe: "#2f6fc0",
-      frage: "Was wünschst du dir für deine Ausbildung in der Schulergänzenden Betreuung? Welche Ideen hast du?" },
-    best: { titel: "Best Practice", sub: "Sammlung", bild: "assets/titel-best-practice.png", farbe: "#4f9a3a",
-      frage: "Was läuft in deiner Praxisausbildung richtig gut? Was könnten andere übernehmen?" },
-    heraus: { titel: "Herausforderungen", sub: "Sammlung", bild: "assets/titel-herausforderungen.png", farbe: "#7a5bb5",
-      frage: "Was ist in deiner Ausbildung gerade schwierig oder herausfordernd?" },
+    einstieg: { titel: "Einstieg", sub: "Zwei Denkaufgaben", bild: A + "titel-denkaufgabe.png", farbe: "#e04e1b" },
+    ideen: { titel: "Ideen & Wünsche", sub: "Sammlung", bild: A + "titel-ideen.png", farbe: "#2f6fc0",
+      frage: fragen.ideen || "Was wünschst du dir für deine Ausbildung in der Schulergänzenden Betreuung? Welche Ideen hast du?" },
+    best: { titel: "Best Practice", sub: "Sammlung", bild: A + "titel-best-practice.png", farbe: "#4f9a3a",
+      frage: fragen.best || "Was läuft in deiner Praxisausbildung richtig gut? Was könnten andere übernehmen?" },
+    heraus: { titel: "Herausforderungen", sub: "Sammlung", bild: A + "titel-herausforderungen.png", farbe: "#7a5bb5",
+      frage: fragen.heraus || "Was ist in deiner Ausbildung gerade schwierig oder herausfordernd?" },
   };
   SB.REIHENFOLGE = ["einstieg", "ideen", "best", "heraus"];
   SB.SAMMLUNGEN = ["ideen", "best", "heraus"];

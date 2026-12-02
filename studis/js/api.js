@@ -73,7 +73,7 @@
     async istModeration() { return !!(await this.req("/rest/v1/rpc/ist_moderation", { method: "POST", body: {} })); }
 
     // Moderation
-    treffenListe() { return this.req("/rest/v1/sb_treffen?select=*&order=created_at.desc"); }
+    treffenListe() { return this.req("/rest/v1/sb_treffen?select=*&order=created_at.desc&gruppe=eq." + encodeURIComponent(SB.GRUPPE || "studis")); }
     async treffen(id) { const r = await this.req("/rest/v1/sb_treffen?select=*&id=eq." + encodeURIComponent(id)); return r[0] || null; }
     async treffenAnlegen(t) { return (await this.req("/rest/v1/sb_treffen", { method: "POST", body: t, prefer: "return=representation" }))[0]; }
     async treffenAendern(id, patch) { return (await this.req("/rest/v1/sb_treffen?id=eq." + encodeURIComponent(id), { method: "PATCH", body: patch, prefer: "return=representation" }))[0]; }
@@ -103,7 +103,7 @@
     istAngemeldet() { return true; } email() { return "Demo"; } async anmelden() {} abmelden() {} async istModeration() { return true; }
     find(d, code) { return d.treffen.find((t) => t.code.toUpperCase() === String(code || "").trim().toUpperCase()); }
 
-    async treffenListe() { await this.pause(); return this.db().treffen.slice().sort((a, b) => b.created_at.localeCompare(a.created_at)); }
+    async treffenListe() { await this.pause(); return this.db().treffen.filter((t) => (t.gruppe || "studis") === (SB.GRUPPE || "studis")).sort((a, b) => b.created_at.localeCompare(a.created_at)); }
     async treffen(id) { return this.db().treffen.find((t) => t.id === id) || null; }
     async treffenAnlegen(t) {
       const d = this.db();
@@ -126,7 +126,7 @@
       const d = this.db(), t = this.find(d, code); if (!t) return null;
       const z = t.zustand;
       return {
-        titel: t.titel, offen: z.offen, wand_handy: !!z.wand_handy,
+        gruppe: t.gruppe || "studis", titel: t.titel, offen: z.offen, wand_handy: !!z.wand_handy,
         meine: d.postits.filter((p) => p.treffen_id === t.id && p.token === token).map((p) => ({ id: p.id, block: p.block, text: p.text })),
         alle: z.wand_handy ? d.postits.filter((p) => p.treffen_id === t.id && z.offen[p.block]).map((p) => ({ block: p.block, text: p.text, farbe: p.farbe })) : [],
         geloest: d.geloest.filter((g) => g.treffen_id === t.id && g.token === token).map((g) => g.aufgabe),

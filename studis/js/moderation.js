@@ -16,7 +16,7 @@
     return h("label", { class: "switch" }, inp, h("span", { class: "bahn" }), text ? h("span", null, text) : null);
   }
   function topbar() {
-    return h("div", { class: "topbar" }, h("div", { class: "topbar-in" }, SB.logo(), h("div", { class: "appname" }, "Studierenden-Treffen · Moderation"),
+    return h("div", { class: "topbar" }, h("div", { class: "topbar-in" }, SB.logo(), h("div", { class: "appname" }, SB.APPNAME + " · Moderation"),
       h("div", { class: "wer" }, api.email(), api.demo ? null : h("button", { class: "btn klein", onclick: () => { api.abmelden(); location.reload(); } }, "Abmelden"))));
   }
 
@@ -40,12 +40,12 @@
     leeren(app);
     const main = h("main");
     app.append(topbar(), main);
-    const titel = h("input", { type: "text", value: "Treffen Studierende Sozialpädagogik" });
+    const titel = h("input", { type: "text", value: SB.TITEL });
     const datum = h("input", { type: "date", value: new Date().toISOString().slice(0, 10) });
     const anlegen = async () => {
       if (!titel.value.trim()) return toast("Bitte einen Titel eingeben.", true);
       for (let i = 0; i < 5; i++) {
-        try { const t = await api.treffenAnlegen({ code: SB.neuerCode(), titel: titel.value.trim(), datum: datum.value || null, zustand: SB.STANDARD_ZUSTAND() }); return geh({ t: t.id }); }
+        try { const t = await api.treffenAnlegen({ gruppe: SB.GRUPPE, code: SB.neuerCode(), titel: titel.value.trim(), datum: datum.value || null, zustand: SB.STANDARD_ZUSTAND() }); return geh({ t: t.id }); }
         catch (e) { if (e.status !== 409 && !/duplicate/i.test(e.message)) return toast(e.message, true); }
       }
     };

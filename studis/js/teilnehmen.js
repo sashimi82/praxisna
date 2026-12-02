@@ -38,11 +38,12 @@
   // ---------------- Laden & Aktualisieren ----------------
   async function laden(erstesMal) {
     try {
-      const s = await api.status(code, token);
-      if (!s) { clearInterval(timer); SB.ls.del("sb-code"); return codeEingabe(code ? "Zu diesem Code gibt es kein Treffen." : null); }
+      let s = await api.status(code, token);
+      if (s && s.gruppe && s.gruppe !== SB.GRUPPE) s = null; // Code gehört zur anderen Gruppe
+      if (!s) { clearInterval(timer); SB.ls.del("sb-code-" + SB.GRUPPE); return codeEingabe(code ? "Zu diesem Code gibt es kein Treffen." : null); }
       status = s;
       if (erstesMal) {
-        SB.ls.set("sb-code", code);
+        SB.ls.set("sb-code-" + SB.GRUPPE, code);
         if (params.get("c") !== code) history.replaceState(null, "", "?c=" + encodeURIComponent(code));
         zeige("start");
         clearInterval(timer); timer = setInterval(() => laden(false), 4000);
@@ -176,6 +177,6 @@
   }
 
   // ---------------- Start ----------------
-  if (!code) code = (SB.ls.get("sb-code", "") || "").toUpperCase();
+  if (!code) code = (SB.ls.get("sb-code-" + SB.GRUPPE, "") || "").toUpperCase();
   if (code) laden(true); else codeEingabe();
 })();
